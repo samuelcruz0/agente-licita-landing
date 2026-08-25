@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agente Licita — Encontre licitações de obra antes de fechar</title>
+<meta name="description" content="Buscador de licitações de construção civil: pavimentação, passagem molhada, construção, reforma, ponte e saneamento no PNCP e TCE-CE, com análise de edital automática. Teste grátis por 7 dias.">
+<meta name="theme-color" content="#0071e3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Ccircle cx='256' cy='256' r='256' fill='%230071e3'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='34' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M190 330 L256 170 L322 330'/%3E%3Cpath d='M215 275 L256 195 L297 275'/%3E%3Cpath d='M256 330 L256 292'/%3E%3C/g%3E%3C/svg%3E">
+<!-- Compartilhamento (WhatsApp/Meta) -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Agente Licita — Encontre licitações de obra antes de fechar">
+<meta property="og:description" content="Pavimentação, passagem molhada, reforma e mais: busque e analise editais de licitação automaticamente. Teste grátis por 7 dias.">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<!--
+  ────────────────────────────────────────────────────────────
+  ▶ WhatsApp de venda: 5585991369092 (Samuel — 85 99136 9092).
+    Para trocar, ajuste o const WHATS no fim do arquivo e os links wa.me.
+  ▶ App de produção: https://agente-licita.onrender.com
+  ────────────────────────────────────────────────────────────
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --azul:#0071e3;
+    --azul-escuro:#0059c1;
+    --azul-bem-escuro:#08428f;
+    --tinta:#0a1f33;
+    --tinta-suave:#34516e;
+    --papel:#f2f7fc;
+    --grade:rgba(10,31,51,.08);
+    --linha:rgba(10,31,51,.12);
+    --branco:#fff;
+    --amarelo:#ffc107;
+    --amarelo-escuro:#e6a800;
+    --verde:#25d366;
+    --verde-escuro:#1da851;
+    --sombra:0 24px 60px -24px rgba(10,31,51,.28);
+    --raio:18px;
+    --mono:"Space Mono",ui-monospace,monospace;
+    --sans:"Archivo",system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:var(--sans);
+    color:var(--tinta);
+    background:var(--papel);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  img,svg{display:block}
+  a{color:var(--azul)}
+  :focus-visible{outline:3px solid var(--azul);outline-offset:2px;border-radius:6px}
+
+  .grade-bg{
+    background-color:var(--papel);
+    background-image:
+      linear-gradient(var(--grade) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grade) 1px, transparent 1px);
+    background-size:34px 34px;
+  }
+  .container{width:min(1120px,100% - 48px);margin-inline:auto}
+
+  /* ── Barra superior ─────────────────────────────── */
+  .topo{
+    position:sticky;top:0;z-index:40;
+    background:rgba(255,255,255,.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--linha);
+  }
+  .topo-inner{display:flex;align-items:center;gap:24px;height:68px}
+  .marca{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--tinta);font-weight:800;font-size:18px}
+  .marca svg{width:34px;height:34px}
+  .topo nav{margin-left:auto;display:flex;gap:22px;font-size:15px;font-weight:600}
+  .topo nav a{color:var(--tinta-suave);text-decoration:none}
+  .topo nav a:hover{color:var(--azul)}
+  .btn-cta-topo{
+    background:var(--verde);color:#fff;font-weight:800;font-size:15px;
+    text-decoration:none;padding:11px 18px;border-radius:12px;white-space:nowrap;
+    box-shadow:0 8px 20px -10px rgba(37,211,102,.7);
+  }
+  .btn-cta-topo:hover{background:var(--verde-escuro)}
+  @media(max-width:760px){ .topo nav{display:none} }
+
+  /* ── Hero ───────────────────────────────────────── */
+  .hero{padding:72px 0 88px;position:relative;overflow:hidden}
+  .hero::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(700px 420px at 82% 8%, rgba(0,113,227,.14), transparent 70%);
+  }
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;position:relative}
+  @media(max-width:920px){ .hero-grid{grid-template-columns:1fr;gap:44px} .hero{padding:48px 0 64px} }
+
+  .eyebrow{
+    font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--azul-escuro);display:flex;align-items:center;gap:10px;margin:0 0 18px;
+  }
+  .eyebrow::before{content:"";width:10px;height:10px;background:var(--azul);flex:none}
+  .hero h1{
+    margin:0 0 18px;font-size:clamp(34px,5vw,56px);line-height:1.04;letter-spacing:-.02em;
+    font-weight:900;
+  }
+  .hero h1 em{font-style:normal;color:var(--azul)}
+  .hero p.sub{font-size:clamp(16px,2vw,19px);color:var(--tinta-suave);max-width:52ch;margin:0 0 28px}
+  .hero-ctas{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:22px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    font-weight:800;font-size:16px;padding:15px 26px;border-radius:14px;text-decoration:none;
+    transition:transform .12s ease, box-shadow .12s ease, background .12s ease;
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn-primario{background:var(--verde);color:#fff;box-shadow:0 16px 32px -14px rgba(37,211,102,.65)}
+  .btn-primario:hover{background:var(--verde-escuro)}
+  .btn-secundario{background:var(--branco);color:var(--tinta);border:1.5px solid var(--linha);box-shadow:0 10px 24px -18px rgba(10,31,51,.4)}
+  .btn-secundario:hover{border-color:var(--azul);color:var(--azul)}
+  .confianca{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px;color:var(--tinta-suave)}
+  .confianca li{display:flex;align-items:center;gap:8px}
+  .confianca li::before{content:"✔";color:var(--verde-escuro);font-weight:800}
+
+  /* Ficha técnica (elemento-assinatura) */
+  .ficha{
+    position:relative;background:#fff;border:1.5px solid var(--tinta);border-radius:var(--raio);
+    box-shadow:var(--sombra);overflow:hidden;
+  }
+  .ficha::before,.ficha::after{ /* marcas de canto (crop marks) */
+    content:"";position:absolute;width:26px;height:26px;border-color:var(--tinta);border-style:solid;
+  }
+  .ficha::before{top:14px;left:14px;border-width:2px 0 0 2px}
+  .ficha::after{bottom:14px;right:14px;border-width:0 2px 2px 0}
+  .ficha-cab{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding:16px 22px;background:var(--tinta);color:#fff;
+  }
+  .ficha-cab strong{font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+  .ficha-cab span{font-family:var(--mono);font-size:12px;color:rgba(255,255,255,.7)}
+  .ficha-corpo{padding:18px 22px 22px;display:grid;gap:13px}
+  .ficha-linha{display:grid;grid-template-columns:120px 1fr;gap:14px;font-size:14px}
+  .ficha-linha .k{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--tinta-suave);padding-top:2px}
+  .ficha-linha .v{font-weight:700}
+  .ficha-linha .v .destaque{color:var(--azul-escuro);font-weight:900}
+  .ficha-selos{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+  .selo-ok{
+    display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;
+    background:#e7f7ec;color:#0d7a3c;border:1px solid #bfe8cd;border-radius:10px;padding:8px 12px;
+  }
+  .selo-ok::before{content:"✔";font-weight:800}
+  .selo-aviso{
+    display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;
+    background:#fff7e0;color:#8a6d00;border:1px solid #f0dd9a;border-radius:10px;padding:8px 12px;
+  }
+  .selo-aviso::before{content:"⚑";font-weight:800}
+  .carimbo{
+    position:absolute;top:-16px;right:18px;transform:rotate(7deg);
+    border:3px solid var(--azul);color:var(--azul-escuro);border-radius:10px;
+    font-family:var(--mono);font-weight:700;font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    padding:7px 12px;background:rgba(255,255,255,.92);text-align:center;line-height:1.3;
+    box-shadow:0 10px 22px -12px rgba(0,89,193,.5);
+  }
+  .ficha-chip{
+    position:absolute;bottom:64px;left:-18px;transform:rotate(-3deg);
+    background:var(--azul);color:#fff;border-radius:12px;padding:10px 14px;
+    font-weight:800;font-size:13.5px;box-shadow:0 14px 30px -14px rgba(0,113,227,.8);
+    display:flex;align-items:center;gap:8px;
+  }
+  .ficha-chip svg{width:16px;height:16px}
+  @media(max-width:920px){
+    .carimbo{top:-14px;right:12px}
+    .ficha-chip{left:auto;right:-8px;bottom:92px}
+  }
+  @media(max-width:420px){ .ficha-linha{grid-template-columns:96px 1fr;gap:10px} }
+
+  /* Faixa de fontes */
+  .faixa{border-top:1px solid var(--linha);border-bottom:1px solid var(--linha);background:var(--branco)}
+  .faixa-inner{display:flex;flex-wrap:wrap;gap:10px 26px;padding:16px 0;justify-content:center}
+  .faixa span{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--tinta-suave)}
+  .faixa span b{color:var(--tinta);font-weight:700}
+
+  /* Seções */
+  section{padding:84px 0}
+  @media(max-width:760px){ section{padding:60px 0} }
+  .sec-titulo{max-width:640px;margin-bottom:44px}
+  .sec-titulo h2{font-size:clamp(26px,3.4vw,38px);line-height:1.12;letter-spacing:-.015em;margin:12px 0 12px;font-weight:900}
+  .sec-titulo p{color:var(--tinta-suave);font-size:17px;margin:0}
+
+  /* Como funciona */
+  .passos{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  @media(max-width:900px){ .passos{grid-template-columns:1fr} }
+  .passo{
+    background:var(--branco);border:1px solid var(--linha);border-radius:var(--raio);padding:26px 24px;
+    position:relative;transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .passo:hover{transform:translateY(-4px);box-shadow:var(--sombra)}
+  .passo .num{font-family:var(--mono);font-size:13px;color:var(--azul-escuro);letter-spacing:.12em}
+  .passo h3{margin:14px 0 8px;font-size:19px;font-weight:800}
+  .passo p{margin:0;color:var(--tinta-suave);font-size:15px}
+
+  /* Features */
+  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  @media(max-width:900px){ .features{grid-template-columns:1fr 1fr} }
+  @media(max-width:600px){ .features{grid-template-columns:1fr} }
+  .feat{background:var(--branco);border:1px solid var(--linha);border-radius:var(--raio);padding:24px}
+  .feat .ic{
+    width:44px;height:44px;border-radius:12px;background:#e7f1fc;color:var(--azul-escuro);
+    display:grid;place-items:center;margin-bottom:16px;
+  }
+  .feat .ic svg{width:22px;height:22px}
+  .feat h3{margin:0 0 6px;font-size:17px;font-weight:800}
+  .feat p{margin:0;color:var(--tinta-suave);font-size:14.5px}
+
+  /* Comparativo */
+  .tabela-wrap{overflow-x:auto;background:var(--branco);border:1px solid var(--linha);border-radius:var(--raio);box-shadow:0 18px 44px -28px rgba(10,31,51,.35)}
+  table{width:100%;border-collapse:collapse;min-width:560px}
+  th,td{padding:16px 18px;text-align:left;font-size:14.5px;border-bottom:1px solid var(--linha)}
+  thead th{background:var(--tinta);color:#fff;font-size:14px;letter-spacing:.02em}
+  thead th:first-child{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.1em}
+  td:not(:first-child),th:not(:first-child){text-align:center}
+  .tick{color:var(--verde-escuro);font-weight:900}
+  .cross{color:#c0392b;font-weight:900}
+  tbody tr:last-child td{border-bottom:none}
+  .preco-tab{font-weight:900;color:var(--azul-escuro)}
+
+  /* Planos */
+  .planos{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;align-items:stretch}
+  @media(max-width:1100px){ .planos{grid-template-columns:repeat(3,1fr)} }
+  @media(max-width:640px){ .planos{grid-template-columns:1fr 1fr} }
+  @media(max-width:480px){ .planos{grid-template-columns:1fr} }
+  .plano{background:var(--branco);border:1.5px solid var(--linha);border-radius:var(--raio);padding:26px;display:flex;flex-direction:column;position:relative}
+  .plano .nome{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--tinta-suave)}
+  .plano .preco{font-size:34px;font-weight:900;letter-spacing:-.02em;margin:12px 0 2px}
+  .plano .preco small{font-size:14px;font-weight:600;color:var(--tinta-suave)}
+  .plano ul{list-style:none;margin:18px 0 22px;padding:0;display:grid;gap:9px;font-size:14px;color:var(--tinta-suave);flex:1}
+  .plano ul li{display:flex;gap:9px}
+  .plano ul li::before{content:"✔";color:var(--verde-escuro);font-weight:800;flex:none}
+  .plano .btn{width:100%;padding:13px 12px;font-size:15px}
+  .plano-destaque{border-color:var(--azul);box-shadow:0 24px 56px -26px rgba(0,113,227,.55)}
+  .plano-destaque .preco{color:var(--azul-escuro)}
+  .etiqueta{
+    position:absolute;top:-13px;left:50%;transform:translateX(-50%);
+    background:var(--amarelo);color:var(--tinta);font-weight:900;font-size:12px;text-transform:uppercase;letter-spacing:.06em;
+    padding:6px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 8px 18px -8px rgba(230,168,0,.8);
+  }
+  .anulado{text-decoration:line-through;color:var(--tinta-suave);font-weight:600;font-size:18px}
+  .preco-atual{color:var(--azul-escuro)}
+
+  /* Depoimentos */
+  .depoimentos{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  @media(max-width:900px){ .depoimentos{grid-template-columns:1fr} }
+  .depo{background:var(--branco);border:1px solid var(--linha);border-radius:var(--raio);padding:24px;display:flex;flex-direction:column;gap:16px}
+  .depo .estrelas{color:var(--amarelo-escuro);letter-spacing:.15em}
+  .depo blockquote{margin:0;color:var(--tinta);font-size:15px;font-style:normal;flex:1}
+  .depo .quem{display:flex;align-items:center;gap:12px}
+  .depo .avatar{width:42px;height:42px;border-radius:50%;background:#e7f1fc;color:var(--azul-escuro);font-weight:900;display:grid;place-items:center;font-size:16px}
+  .depo .quem b{display:block;font-size:14px}
+  .depo .quem span{font-size:12.5px;color:var(--tinta-suave)}
+  .aviso-real{font-family:var(--mono);font-size:11.5px;color:var(--tinta-suave);background:#fff7e0;border:1px solid #f0dd9a;border-radius:10px;padding:10px 14px;margin-top:22px;display:inline-block}
+
+  /* FAQ */
+  .faq{max-width:760px}
+  details{border:1px solid var(--linha);border-radius:14px;background:var(--branco);margin-bottom:12px;overflow:hidden}
+  summary{cursor:pointer;padding:18px 22px;font-weight:700;font-size:16px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:14px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-size:22px;color:var(--azul);font-weight:600;transition:transform .2s ease}
+  details[open] summary::after{transform:rotate(45deg)}
+  details[open] summary{border-bottom:1px solid var(--linha)}
+  .faq-r{color:var(--tinta-suave);font-size:15px;padding:4px 22px 18px}
+  .faq-r p{margin:0}
+
+  /* CTA final */
+  .cta-final{background:linear-gradient(135deg,var(--azul) 0%,var(--azul-escuro) 100%);color:#fff;border-radius:28px;padding:64px 40px;text-align:center;position:relative;overflow:hidden}
+  .cta-final::before{
+    content:"";position:absolute;inset:0;
+    background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);
+    background-size:34px 34px;pointer-events:none;
+  }
+  .cta-final h2{font-size:clamp(28px,4vw,42px);font-weight:900;letter-spacing:-.02em;margin:0 0 14px;position:relative}
+  .cta-final p{color:rgba(255,255,255,.85);font-size:17px;max-width:56ch;margin:0 auto 30px;position:relative}
+  .cta-final .btn{position:relative;font-size:18px;padding:17px 32px}
+  .cta-final .btn-secundario{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+  .cta-final .btn-secundario:hover{border-color:#fff}
+
+  /* Rodapé */
+  footer{border-top:1px solid var(--linha);background:var(--branco);padding:34px 0 44px}
+  .rodape{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;justify-content:space-between}
+  .rodape .marca{font-size:15px}
+  .rodape small{color:var(--tinta-suave);font-size:13px}
+  .rodape .links{display:flex;gap:18px;font-size:14px;font-weight:600}
+
+  /* Revelação ao rolar */
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease, transform .5s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .reveal{opacity:1;transform:none;transition:none}
+    .btn:hover{transform:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Barra superior ─────────────────────────────── -->
+<header class="topo">
+  <div class="container topo-inner">
+    <a class="marca" href="#" aria-label="Agente Licita">
+      <svg viewBox="0 0 512 512" aria-hidden="true"><circle cx="256" cy="256" r="210" fill="#0071e3"/><g fill="none" stroke="#fff" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"><path d="M196 332 L256 178 L316 332"/><path d="M220 278 L256 200 L292 278"/><path d="M256 332 L256 296"/></g></svg>
+      Agente&nbsp;Licita
+    </a>
+    <nav aria-label="Navegação">
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#diferenciais">Diferenciais</a>
+      <a href="#planos">Planos</a>
+      <a href="#duvidas">Dúvidas</a>
+    </nav>
+    <a class="btn-cta-topo" href="https://wa.me/5585991369092?text=Oi%2C%20quero%20o%20teste%20gr%C3%A1tis%20do%20Agente%20Licita">Teste grátis</a>
+  </div>
+</header>
+
+<!-- ── Hero ───────────────────────────────────────── -->
+<section class="hero grade-bg">
+  <div class="container hero-grid">
+    <div class="hero-texto">
+      <p class="eyebrow">Buscador de licitações de obra · PNCP + TCE-CE</p>
+      <h1>Você perdeu licitação <em>porque descobriu o edital tarde.</em></h1>
+      <p class="sub">O Agente Licita encontra as licitações de pavimentação, passagem molhada, construção, reforma, ponte e saneamento no dia em que saem — e ainda lê o edital para você, mostrando o que é preciso para se habilitar.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primario" href="https://wa.me/5585991369092?text=Oi%2C%20quero%20o%20teste%20gr%C3%A1tis%20do%20Agente%20Licita">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 5L2 22l5.2-1.3c1.5.8 3 1.3 4.8 1.3 5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18c-1.6 0-3-.4-4.3-1.2l-.3-.2-3.1.8.8-3-.2-.3C4.4 15 4 13.5 4 12c0-4.4 3.6-8 8-8s8 3.6 8 8-3.6 8-8 8zm4.4-6.1c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.8 1-.1.2-.3.2-.5.1-.2-.1-1-.4-2-1.2-.7-.7-1.2-1.5-1.4-1.7-.1-.2 0-.4.1-.5l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2 0 1.3 1 2.6 1.1 2.8.1.2 1.9 3 4.7 4.2.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.4-.6 1.6-1.1.2-.6.2-1.1.1-1.2l-.5-.2z"/></svg>
+          Quero o teste grátis de 7 dias
+        </a>
+        <a class="btn btn-secundario" href="#como-funciona">Ver como funciona</a>
+      </div>
+      <ul class="confianca">
+        <li>Sem cartão de crédito</li>
+        <li>Dados oficiais do governo</li>
+        <li>Ativação em 1 minuto</li>
+      </ul>
+    </div>
+
+    <div class="hero-ficha" aria-label="Exemplo de resultado da busca">
+      <div class="ficha reveal in">
+        <div class="carimbo">Sua planta<br>de oportunidades</div>
+        <div class="ficha-cab">
+          <strong>Ficha de oportunidade</strong>
+          <span>Nº 001</span>
+        </div>
+        <div class="ficha-corpo">
+          <div class="ficha-linha"><span class="k">Município</span><span class="v">Tejuçuoca · CE</span></div>
+          <div class="ficha-linha"><span class="k">Objeto</span><span class="v">Construção de passagem molhada na CE-341</span></div>
+          <div class="ficha-linha"><span class="k">Valor estimado</span><span class="v destaque">R$ 482.900,00</span></div>
+          <div class="ficha-linha"><span class="k">Participar até</span><span class="v">12/09/2026</span></div>
+          <div class="ficha-linha"><span class="k">Fonte</span><span class="v">TCE-CE · Edital nº 2026.08.0</span></div>
+          <div class="ficha-selos">
+            <div class="selo-ok">Edital analisado — 12 documentos de habilitação listados</div>
+            <div class="selo-aviso">Seguro-garantia: não exigido</div>
+          </div>
+        </div>
+        <div class="ficha-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg>
+          Excel dos favoritos pronto
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Faixa de fontes ───────────────────────────── -->
+<div class="faixa">
+  <div class="container faixa-inner">
+    <span><b>PNCP</b> Federal</span>
+    <span><b>TCE-CE</b> Municípios do CE</span>
+    <span><b>Edital</b> Analisado</span>
+    <span><b>Excel</b> Dos favoritos</span>
+    <span><b>Celular</b> Instala como app</span>
+  </div>
+</div>
+
+<!-- ── Como funciona ─────────────────────────────── -->
+<section id="como-funciona">
+  <div class="container">
+    <div class="sec-titulo reveal">
+      <p class="eyebrow">Como funciona</p>
+      <h2>Do edital ao Excel em três passos</h2>
+      <p>Você não precisa caçar edital no Google nem ler PDF de 60 páginas. O Agente faz o trabalho pesado.</p>
+    </div>
+    <div class="passos">
+      <div class="passo reveal">
+        <div class="num">01 — Busca</div>
+        <h3>Encontre a licitação</h3>
+        <p>Busca por termo, período, modalidade e município no PNCP federal e no TCE-CE. Filtros prontos por tipo de obra: pavimentação, passagem molhada, ponte, saneamento e mais.</p>
+      </div>
+      <div class="passo reveal">
+        <div class="num">02 — Análise</div>
+        <h3>O app lê o edital por você</h3>
+        <p>Envie o PDF do edital e receba a lista de documentos de habilitação, o alerta de seguro-garantia, as parcelas de maior relevância e os modelos de declaração prontos para assinar.</p>
+      </div>
+      <div class="passo reveal">
+        <div class="num">03 — Organização</div>
+        <h3>Salve e participe</h3>
+        <p>Favoritos com link direto para a plataforma oficial de participação e relatório em Excel com cidade, objeto, valor e prazo. O assistente tira dúvidas do edital dentro do app.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Features ──────────────────────────────────── -->
+<section class="grade-bg" style="border-top:1px solid var(--linha);border-bottom:1px solid var(--linha)">
+  <div class="container">
+    <div class="sec-titulo reveal">
+      <p class="eyebrow">O que você ganha</p>
+      <h2>Tudo que um construtor precisa para não perder obra</h2>
+    </div>
+    <div class="features">
+      <div class="feat reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
+        <h3>Busca em duas fontes oficiais</h3>
+        <p>PNCP federal + TCE-CE (licitações dos municípios do Ceará) — dados que não estão no PNCP.</p>
+      </div>
+      <div class="feat reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg></div>
+        <h3>Análise de edital automática</h3>
+        <p>Lista de documentos de habilitação, seguro-garantia, garantia de proposta, parcelas de maior relevância.</p>
+      </div>
+      <div class="feat reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+        <h3>Valor estimado em destaque</h3>
+        <p>Cada card mostra o valor estimado em bloco — você decide em segundos se vale a pena.</p>
+      </div>
+      <div class="feat reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 17h8M8 13h5"/></svg></div>
+        <h3>Modelos de declaração</h3>
+        <p>Trechos reais de "DECLARO QUE…" extraídos do edital, prontos para copiar, preencher e assinar.</p>
+      </div>
+      <div class="feat reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div>
+        <h3>Relatório em Excel</h3>
+        <p>Um clique gera a planilha dos favoritos com cidade, objeto, valor, prazo e link da plataforma.</p>
+      </div>
+      <div class="feat reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <h3>Assistente de dúvidas</h3>
+        <p>"Esse edital exige visita técnica?" Pergunte e o assistente responde com base no edital analisado.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Comparativo ───────────────────────────────── -->
+<section id="diferenciais">
+  <div class="container">
+    <div class="sec-titulo reveal">
+      <p class="eyebrow">Por que o Agente</p>
+      <h2>Portais genéricos só mostram o edital. O Agente entrega a obra.</h2>
+      <p>Concorrentes especializados cobram de R$ 149 a R$ 497 por mês. E mesmo assim, a maioria não lê o edital por você.</p>
+    </div>
+    <div class="tabela-wrap reveal">
+      <table>
+        <thead>
+          <tr><th scope="col">O que importa para você</th><th scope="col">Agente Licita</th><th scope="col">Portal genérico</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Foco só em obras de engenharia civil</td><td class="tick">✔</td><td class="cross">✘ mistura tudo</td></tr>
+          <tr><td>Lê o edital e lista a habilitação exigida</td><td class="tick">✔</td><td class="cross">✘ só mostra o PDF</td></tr>
+          <tr><td>Alerta de seguro-garantia e caução</td><td class="tick">✔</td><td class="cross">✘</td></tr>
+          <tr><td>Licitações dos municípios do CE (TCE-CE)</td><td class="tick">✔</td><td class="cross">✘ só federal</td></tr>
+          <tr><td>Relatório em Excel dos favoritos</td><td class="tick">✔</td><td class="cross">✘</td></tr>
+          <tr><td>Funciona no celular</td><td class="tick">✔</td><td class="cross">✘ só no computador</td></tr>
+          <tr><td>Preço</td><td class="preco-tab">R$ 39,90/mês*</td><td class="cross">R$ 149–497/mês</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="aviso-real">*Mensal R$ 39,90 sem fidelidade. Contratando 3, 6 ou 12 meses você ganha 10%, 20% ou 30% de desconto (o anual sai por ≈ R$ 27,93/mês).</p>
+  </div>
+</section>
+
+<!-- ── Planos ────────────────────────────────────── -->
+<section id="planos" class="grade-bg" style="border-top:1px solid var(--linha);border-bottom:1px solid var(--linha)">
+  <div class="container">
+    <div class="sec-titulo reveal">
+      <p class="eyebrow">Planos</p>
+      <h2>Comece grátis. Pague quando achar que vale.</h2>
+      <p>O teste de 7 dias é a garantia: experimente o app completo antes de pagar qualquer coisa. Mensal R$ 39,90 sem fidelidade — e quanto mais tempo você contrata, mais barato fica (10%, 20% ou 30% de desconto).</p>
+    </div>
+    <div class="planos">
+      <div class="plano reveal">
+        <div class="nome">Teste</div>
+        <div class="preco">Grátis<small> / 7 dias</small></div>
+        <ul>
+          <li>Acesso completo ao app</li>
+          <li>Busca no PNCP e TCE-CE</li>
+          <li>Análise de 1 edital</li>
+          <li>Sem cartão de crédito</li>
+        </ul>
+        <a class="btn btn-secundario" href="https://wa.me/5585991369092?text=Oi%2C%20quero%20o%20teste%20gr%C3%A1tis%20do%20Agente%20Licita">Começar teste grátis</a>
+      </div>
+
+      <div class="plano reveal">
+        <div class="nome">Mensal</div>
+        <div class="preco">R$ 39,90<small> / mês</small></div>
+        <ul>
+          <li>Tudo do teste, sem limite</li>
+          <li>Análise ilimitada de editais</li>
+          <li>Excel dos favoritos</li>
+          <li>Cancele quando quiser</li>
+        </ul>
+        <a class="btn btn-secundario" href="https://wa.me/5585991369092?text=Oi%2C%20quero%20assinar%20o%20plano%20mensal%20do%20Agente%20Licita">Assinar mensal</a>
+      </div>
+
+      <div class="plano reveal">
+        <div class="nome">Trimestral</div>
+        <div class="preco"><span class="anulado">R$ 119,70</span> <span class="preco-atual">R$ 107,73</span><small> / 3 meses</small></div>
+        <ul>
+          <li>≈ R$ 35,91 por mês</li>
+          <li>10% de desconto</li>
+          <li>Economize R$ 11,97</li>
+          <li>Indicou, ganhou +30 dias</li>
+        </ul>
+        <a class="btn btn-secundario" href="https://wa.me/5585991369092?text=Oi%2C%20quero%20o%20plano%20trimestral%20do%20Agente%20Licita">Assinar trimestral</a>
+      </div>
+
+      <div class="plano plano-destaque reveal">
+        <div class="etiqueta">Mais escolhido</div>
+        <div class="nome">Semestral</div>
+        <div class="preco"><span class="anulado">R$ 239,40</span> <span class="preco-atual">R$ 191,52</span><small> / 6 meses</small></div>
+        <ul>
+          <li>≈ R$ 31,92 por mês</li>
+          <li>20% de desconto</li>
+          <li>Economize R$ 47,88</li>
+          <li>Indicou, ganhou +30 dias</li>
+        </ul>
+        <a class="btn btn-primario" href="https://wa.me/5585991369092?text=Oi%2C%20quero%20o%20plano%20semestral%20do%20Agente%20Licita">Assinar semestral</a>
+      </div>
+
+      <div class="plano reveal">
+        <div class="nome">Anual</div>
+        <div class="preco"><span class="anulado">R$ 478,80</span> <span class="preco-atual">R$ 335,16</span><small> / 12 meses</small></div>
+        <ul>
+          <li>≈ R$ 27,93 por mês</li>
+          <li>30% de desconto</li>
+          <li>Economize R$ 143,64</li>
+          <li>Indicou, ganhou +30 dias</li>
+        </ul>
+        <a class="btn btn-secundario" href="https://wa.me/5585991369092?text=Oi%2C%20quero%20o%20plano%20anual%20do%20Agente%20Licita">Assinar anual</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Depoimentos ──────────────────────────────── -->
+<section id="depoimentos">
+  <div class="container">
+    <div class="sec-titulo reveal">
+      <p class="eyebrow">Clientes</p>
+      <h2>Quem usa, indica</h2>
+      <p>Coloque aqui os depoimentos reais (screenshots de WhatsApp com autorização). Modelos abaixo servem como base.</p>
+    </div>
+    <div class="depoimentos">
+      <div class="depo reveal">
+        <div class="estrelas" aria-label="5 estrelas">★★★★★</div>
+        <blockquote>"Antes eu passava a tarde inteira caçando edital em grupo de WhatsApp. Com o Agente, achei 3 licitações de pavimentação na minha região em um minuto."</blockquote>
+        <div class="quem"><div class="avatar">E</div><div><b>[Nome do engenheiro]</b><span>[Cidade] · Engenheiro civil</span></div></div>
+      </div>
+      <div class="depo reveal">
+        <div class="estrelas" aria-label="5 estrelas">★★★★★</div>
+        <blockquote>"O que me ganhou foi a análise do edital. A lista de documentos pronta me habilitou de primeira. Nunca tinha conseguido antes."</blockquote>
+        <div class="quem"><div class="avatar">C</div><div><b>[Nome do cliente]</b><span>[Cidade] · Empreiteiro</span></div></div>
+      </div>
+      <div class="depo reveal">
+        <div class="estrelas" aria-label="5 estrelas">★★★★★</div>
+        <blockquote>"Valeu cada centavo. A planilha em Excel com o link de participação me organizou tudo. Recomendo para qualquer construtor do interior."</blockquote>
+        <div class="quem"><div class="avatar">M</div><div><b>[Nome do cliente]</b><span>[Cidade] · Construtor</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FAQ ───────────────────────────────────────── -->
+<section id="duvidas" class="grade-bg" style="border-top:1px solid var(--linha);border-bottom:1px solid var(--linha)">
+  <div class="container">
+    <div class="sec-titulo reveal">
+      <p class="eyebrow">Dúvidas frequentes</p>
+      <h2>Perguntas antes de começar</h2>
+    </div>
+    <div class="faq reveal">
+      <details open>
+        <summary>Preciso de CNPJ para usar o Agente Licita?</summary>
+        <div class="faq-r"><p>Não. Para buscar e analisar licitações, não é necessário CNPJ. Para participar de um certame você precisa atender à habilitação que o edital exige — e o app te mostra exatamente o que é preciso.</p></div>
+      </details>
+      <details>
+        <summary>O teste grátis de 7 dias é mesmo grátis?</summary>
+        <div class="faq-r"><p>Sim. São 7 dias com acesso completo, sem cartão de crédito. Você experimenta o app de verdade e decide se faz sentido para o seu trabalho.</p></div>
+      </details>
+      <details>
+        <summary>Como recebo o código de ativação?</summary>
+        <div class="faq-r"><p>Você cria sua conta no app e eu te envio o código de ativação pelo WhatsApp. No lançamento o pagamento é por Pix: recebe o Pix, envia o código na hora, ativa em 1 minuto.</p></div>
+      </details>
+      <details>
+        <summary>Funciona no meu celular?</summary>
+        <div class="faq-r"><p>Sim. O Agente Licita é um aplicativo que instala na tela inicial do celular e funciona como um app de verdade. Também funciona no computador.</p></div>
+      </details>
+      <details>
+        <summary>Os dados das licitações são atualizados?</summary>
+        <div class="faq-r"><p>Sim. A busca é feita direto nos portais oficiais: PNCP (contratações públicas do governo federal) e TCE-CE (licitações dos municípios do Ceará). Você vê o que está aberto hoje.</p></div>
+      </details>
+      <details>
+        <summary>Preciso de internet?</summary>
+        <div class="faq-r"><p>Sim. Como os dados vêm dos portais oficiais em tempo real, é preciso conexão com a internet para buscar as licitações.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA final ─────────────────────────────────── -->
+<section>
+  <div class="container">
+    <div class="cta-final reveal">
+      <h2>Pronto para não perder mais edital?</h2>
+      <p>Pegue seu teste grátis de 7 dias agora. Em 1 minuto você já está procurando licitação de pavimentação, passagem molhada ou construção na sua região.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:14px;justify-content:center">
+        <a class="btn btn-primario" href="https://wa.me/5585991369092?text=Oi%2C%20quero%20o%20teste%20gr%C3%A1tis%20do%20Agente%20Licita">Quero o teste grátis</a>
+        <a class="btn btn-secundario" href="https://agente-licita.onrender.com" target="_blank" rel="noopener">Abrir o app</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Rodapé ────────────────────────────────────── -->
+<footer>
+  <div class="container rodape">
+    <a class="marca" href="#"><svg viewBox="0 0 512 512" width="26" height="26" aria-hidden="true"><circle cx="256" cy="256" r="210" fill="#0071e3"/><g fill="none" stroke="#fff" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"><path d="M196 332 L256 178 L316 332"/><path d="M220 278 L256 200 L292 278"/><path d="M256 332 L256 296"/></g></svg> Agente&nbsp;Licita</a>
+    <div class="links">
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#planos">Planos</a>
+      <a href="#duvidas">Dúvidas</a>
+      <a href="https://agente-licita.onrender.com" target="_blank" rel="noopener">App</a>
+    </div>
+    <small>Buscador de licitações de obras de engenharia civil · Feito por quem trabalha no setor.</small>
+  </div>
+</footer>
+
+<script>
+  // WhatsApp number — ajuste em um único lugar
+  const WHATS = "5585991369092"; // WhatsApp do Samuel (85 99136 9092)
+  const MSG = "Oi%2C%20quero%20o%20teste%20gr%C3%A1tis%20do%20Agente%20Licita";
+  document.querySelectorAll('a[href^="https://wa.me/"]').forEach(a => {
+    a.href = "https://wa.me/" + WHATS + "?text=" + MSG;
+  });
+
+  // Revelação ao rolar
+  const revelaveis = document.querySelectorAll('.reveal');
+  if ("IntersectionObserver" in window) {
+    const obs = new IntersectionObserver((entradas) => {
+      entradas.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('in'); obs.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    revelaveis.forEach(el => obs.observe(el));
+  } else {
+    revelaveis.forEach(el => el.classList.add('in'));
+  }
+</script>
+</body>
+</html>
